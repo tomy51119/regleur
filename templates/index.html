@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Classeur Regleurs — Verallia Oiry</title>
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="logo-row">
+      <span class="logo-icon">&#9648;</span>
+      <div>
+        <div class="logo-title">Classeur Regleurs</div>
+        <div class="logo-sub">Verallia Oiry</div>
+      </div>
+    </div>
+    <button class="btn-icon sidebar-toggle-close" onclick="toggleSidebar()" aria-label="Fermer menu">&#10005;</button>
+  </div>
+
+  <div class="module-search">
+    <input type="text" id="moduleSearch" placeholder="Rechercher un module..." oninput="filterModules(this.value)" />
+  </div>
+
+  <div class="module-list" id="moduleList">
+    <!-- rempli par JS -->
+  </div>
+
+  <div class="sidebar-footer">
+    <button class="btn-add-module" onclick="openModuleModal()">
+      <span>+</span> Ajouter un module
+    </button>
+  </div>
+</div>
+
+<!-- OVERLAY sidebar mobile -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<!-- MAIN -->
+<div class="main" id="main">
+  <div class="topbar">
+    <button class="btn-icon menu-btn" onclick="toggleSidebar()" aria-label="Menu">&#9776;</button>
+    <div class="topbar-title" id="topbarTitle">Selectionnez un module</div>
+    <div class="topbar-right">
+      <button class="btn-icon delete-module-btn" id="deleteModuleBtn" onclick="confirmDeleteModule()" title="Supprimer ce module" style="display:none;">&#128465;</button>
+    </div>
+  </div>
+
+  <div class="tabs-bar" id="tabsBar" style="display:none;">
+    <button class="tab-btn active" data-tab="0" onclick="switchTab(0)">
+      <span class="tab-icon">&#9888;</span> Erreurs / Pannes
+      <span class="tab-count" id="cnt0">0</span>
+    </button>
+    <button class="tab-btn" data-tab="1" onclick="switchTab(1)">
+      <span class="tab-icon">&#9989;</span> Modes op.
+      <span class="tab-count" id="cnt1">0</span>
+    </button>
+    <button class="tab-btn" data-tab="2" onclick="switchTab(2)">
+      <span class="tab-icon">&#9881;</span> Reglages
+      <span class="tab-count" id="cnt2">0</span>
+    </button>
+    <button class="tab-btn" data-tab="3" onclick="switchTab(3)">
+      <span class="tab-icon">&#128247;</span> Photos
+      <span class="tab-count" id="cnt3">0</span>
+    </button>
+  </div>
+
+  <div class="content" id="content">
+    <div class="welcome">
+      <div class="welcome-icon">&#9648;</div>
+      <div class="welcome-title">Classeur Regleurs</div>
+      <div class="welcome-sub">Selectionnez un module dans le menu a gauche pour consulter ou ajouter des fiches.</div>
+    </div>
+  </div>
+
+  <div class="add-bar" id="addBar" style="display:none;">
+    <input type="text" id="quickTitle" placeholder="Titre de la fiche..." />
+    <button class="btn-primary" onclick="openFicheModal()">+ Ajouter</button>
+  </div>
+</div>
+
+<!-- MODAL FICHE -->
+<div class="modal-bg" id="ficheModalBg" onclick="if(event.target===this)closeFicheModal()">
+  <div class="modal" id="ficheModal">
+    <div class="modal-header">
+      <span id="ficheModalTitle">Nouvelle fiche</span>
+      <button class="btn-icon" onclick="closeFicheModal()">&#10005;</button>
+    </div>
+
+    <div class="modal-body">
+      <label>Votre prenom *</label>
+      <input type="text" id="mAuteur" placeholder="Ex: Jean-Marc" />
+
+      <label>Titre *</label>
+      <input type="text" id="mTitre" placeholder="Ex: Bourrage zone convoyeur 3" />
+
+      <label>Description / detail</label>
+      <textarea id="mCorps" placeholder="Cause, symptome, solution, etapes..."></textarea>
+
+      <div id="criticiteSection">
+        <label>Criticite</label>
+        <div class="radio-group">
+          <label class="radio-opt crit-high">
+            <input type="radio" name="crit" value="high" /> Critique
+          </label>
+          <label class="radio-opt crit-med">
+            <input type="radio" name="crit" value="med" checked /> Moyenne
+          </label>
+          <label class="radio-opt crit-ok">
+            <input type="radio" name="crit" value="ok" /> Info
+          </label>
+        </div>
+      </div>
+
+      <label>Photo / schema (optionnel)</label>
+      <div class="photo-zone" id="photoZone">
+        <input type="file" id="mPhoto" accept="image/*" capture="environment" onchange="previewPhoto(this)" style="display:none;" />
+        <div id="photoPreview" class="photo-preview-empty" onclick="document.getElementById('mPhoto').click()">
+          &#128247; Appuyer pour prendre une photo ou choisir un fichier
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeFicheModal()">Annuler</button>
+      <button class="btn-primary" onclick="saveFiche()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL MODULE -->
+<div class="modal-bg" id="moduleModalBg" onclick="if(event.target===this)closeModuleModal()">
+  <div class="modal" style="max-width:340px;">
+    <div class="modal-header">
+      <span>Nouveau module</span>
+      <button class="btn-icon" onclick="closeModuleModal()">&#10005;</button>
+    </div>
+    <div class="modal-body">
+      <label>Nom du module *</label>
+      <input type="text" id="mModuleNom" placeholder="Ex: Palettiseur" onkeydown="if(event.key==='Enter')saveModule()" />
+      <label>Couleur</label>
+      <input type="color" id="mModuleCouleur" value="#5b8dc0" style="width:60px;height:36px;border:none;cursor:pointer;background:none;" />
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModuleModal()">Annuler</button>
+      <button class="btn-primary" onclick="saveModule()">Creer</button>
+    </div>
+  </div>
+</div>
+
+<!-- LIGHTBOX PHOTO -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <img id="lightboxImg" src="" alt="Photo" />
+</div>
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>
